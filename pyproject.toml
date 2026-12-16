@@ -1,0 +1,25 @@
+[project]
+name = "dbms"
+version = "0.1.0"
+description = "Digital Banking Management System API"
+readme = "README.md"
+authors = [
+    { name = "Ismail-Dakhlani1440", email = "ismaildakhlani111@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]>=0.168.1",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
