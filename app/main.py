@@ -2,6 +2,9 @@ from fastapi import FastAPI
 
 from app.core.exception_handlers import register_exception_handlers
 from app.core.logging_config import setup_logging
+from app.modules.affectations.router import clients_router
+from app.modules.affectations.router import router as affectations_router
+from app.modules.comptes.router import router as comptes_router
 from app.modules.users.router import roles_router
 from app.modules.users.router import router as users_router
 
@@ -16,6 +19,9 @@ app = FastAPI(
 register_exception_handlers(app)
 app.include_router(roles_router)
 app.include_router(users_router)
+app.include_router(affectations_router)
+app.include_router(clients_router)
+app.include_router(comptes_router)
 
 
 @app.get("/health", tags=["Health"])
