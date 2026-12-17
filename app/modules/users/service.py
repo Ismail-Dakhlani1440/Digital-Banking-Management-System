@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod
 
 from app.core.pagination import Page, PageParams
-from app.modules.users.models import NomRole, StatutUser, User
-from app.modules.users.schemas import RoleResponse, UserCreate, UserResponse, UserUpdate
+from app.modules.roles.models import NomRole
+from app.modules.users.models import StatutUser, User
+from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
 
 
 class UserService(ABC):
@@ -20,9 +21,6 @@ class UserService(ABC):
         role: NomRole | None,
         statut: StatutUser | None,
     ) -> Page[UserResponse]: ...
-
-    @abstractmethod
-    def list_roles(self) -> list[RoleResponse]: ...
 
     @abstractmethod
     def create_user(self, data: UserCreate) -> UserResponse: ...

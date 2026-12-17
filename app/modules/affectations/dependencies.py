@@ -23,3 +23,5 @@ def get_affectation_service(
     user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> AffectationService:
     return AffectationServiceImpl(session, repository, user_service)
+
+

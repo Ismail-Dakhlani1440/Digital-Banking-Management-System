@@ -7,8 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.params import MAX_ID
+from app.modules.roles.dependencies import get_role_service
+from app.modules.roles.models import NomRole
+from app.modules.roles.service import RoleService
 from app.modules.users.exceptions import RoleNotAllowedException, UnknownCurrentUserException
-from app.modules.users.models import NomRole, User
+from app.modules.users.models import User
 from app.modules.users.repository import UserRepository
 from app.modules.users.service import UserService
 from app.modules.users.service_impl import UserServiceImpl
@@ -28,8 +31,9 @@ def get_user_repository(session: Annotated[Session, Depends(get_db)]) -> UserRep
 def get_user_service(
     session: Annotated[Session, Depends(get_db)],
     repository: Annotated[UserRepository, Depends(get_user_repository)],
+    role_service: Annotated[RoleService, Depends(get_role_service)],
 ) -> UserService:
-    return UserServiceImpl(session, repository)
+    return UserServiceImpl(session, repository, role_service)
 
 
 def get_current_user(

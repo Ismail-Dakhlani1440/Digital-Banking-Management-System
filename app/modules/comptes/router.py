@@ -10,8 +10,9 @@ from app.modules.comptes.dependencies import get_compte_service
 from app.modules.comptes.models import StatutCompte, TypeCompte
 from app.modules.comptes.schemas import CompteCreate, CompteResponse, CompteStatutUpdate
 from app.modules.comptes.service import CompteService
+from app.modules.roles.models import NomRole
 from app.modules.users.dependencies import CurrentUser, require_roles
-from app.modules.users.models import NomRole, User
+from app.modules.users.models import User
 
 router = APIRouter(prefix="/comptes", tags=["Comptes"])
 

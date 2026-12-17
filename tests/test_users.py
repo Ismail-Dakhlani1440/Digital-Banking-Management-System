@@ -6,8 +6,10 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.database import get_db
 from app.main import app
+from app.modules.roles.dependencies import get_role_repository
+from app.modules.roles.models import NomRole, Role
 from app.modules.users.dependencies import get_user_repository
-from app.modules.users.models import NomRole, Role, StatutUser, User
+from app.modules.users.models import StatutUser, User
 
 ADMIN = {"X-User-Id": "1"}
 BODY = {"nom": "Alami", "prenom": "Sara", "email": "sara@finbank.ma", "role": "CLIENT"}
@@ -34,14 +36,16 @@ class FakeUserRepository:
     def email_exists(self, email: str) -> bool:
         return any(user.email == email for user in self.users.values())
 
-    def get_role(self, nom: NomRole) -> Role:
-        return Role(nom=nom)
-
     def save(self, user: User) -> None:
         if self.save_error:
             raise self.save_error
         user.id = user.id or len(self.users) + 1
         self.users[user.id] = user
+
+
+class FakeRoleRepository:
+    def get_by_nom(self, nom: NomRole) -> Role:
+        return Role(nom=nom)
 
 
 @pytest.fixture
@@ -57,6 +61,7 @@ def session() -> Mock:
 @pytest.fixture
 def client(repository: FakeUserRepository, session: Mock):
     app.dependency_overrides[get_user_repository] = lambda: repository
+    app.dependency_overrides[get_role_repository] = FakeRoleRepository
     app.dependency_overrides[get_db] = lambda: session
     yield TestClient(app)
     app.dependency_overrides.clear()

@@ -13,7 +13,8 @@ from app.modules.comptes.models import Compte, StatutCompte, TypeCompte
 from app.modules.comptes.repository import CompteRepository
 from app.modules.comptes.schemas import CompteCreate, CompteResponse
 from app.modules.comptes.service import CompteService
-from app.modules.users.models import NomRole, User
+from app.modules.roles.models import NomRole
+from app.modules.users.models import User
 
 logger = logging.getLogger(__name__)
 

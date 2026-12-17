@@ -18,8 +18,9 @@ from app.modules.affectations.models import Affectation
 from app.modules.affectations.repository import AffectationRepository
 from app.modules.affectations.schemas import AffectationResponse
 from app.modules.affectations.service import AffectationService
+from app.modules.roles.models import NomRole
 from app.modules.users.mapper import to_user_response
-from app.modules.users.models import NomRole, StatutUser, User
+from app.modules.users.models import StatutUser, User
 from app.modules.users.schemas import UserResponse, UserUpdate
 from app.modules.users.service import UserService
 

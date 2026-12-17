@@ -4,6 +4,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.pagination import Page, PageParams
+from app.modules.roles.models import NomRole
+from app.modules.roles.service import RoleService
 from app.modules.users.exceptions import (
     EmailAlreadyUsedException,
     SelfBlockException,
@@ -11,19 +13,22 @@ from app.modules.users.exceptions import (
     UserBlockedException,
     UserNotFoundException,
 )
-from app.modules.users.mapper import to_role_response, to_user, to_user_response
-from app.modules.users.models import NomRole, StatutUser, User
+from app.modules.users.mapper import to_user, to_user_response
+from app.modules.users.models import StatutUser, User
 from app.modules.users.repository import UserRepository
-from app.modules.users.schemas import RoleResponse, UserCreate, UserResponse, UserUpdate
+from app.modules.users.schemas import UserCreate, UserResponse, UserUpdate
 from app.modules.users.service import UserService
 
 logger = logging.getLogger(__name__)
 
 
 class UserServiceImpl(UserService):
-    def __init__(self, session: Session, repository: UserRepository) -> None:
+    def __init__(
+        self, session: Session, repository: UserRepository, role_service: RoleService
+    ) -> None:
         self.session = session
         self.repository = repository
+        self.role_service = role_service
 
     def get_current_user(self, user_id: int) -> User:
         user = self.repository.get_by_id(user_id)
@@ -49,13 +54,10 @@ class UserServiceImpl(UserService):
         users, total = self.repository.get_page(params, search, role, statut)
         return Page.create([to_user_response(user) for user in users], total, params)
 
-    def list_roles(self) -> list[RoleResponse]:
-        return [to_role_response(role) for role in self.repository.get_roles()]
-
     def create_user(self, data: UserCreate) -> UserResponse:
         if self.repository.email_exists(data.email):
             raise EmailAlreadyUsedException()
-        user = to_user(data, self.repository.get_role(data.role))
+        user = to_user(data, self.role_service.get_role(data.role))
         response = self._save(user)
         logger.info("Utilisateur %d créé avec le rôle %s", response.id, response.role)
         return response

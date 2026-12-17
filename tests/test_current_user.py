@@ -3,8 +3,9 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
 from app.core.exception_handlers import register_exception_handlers
+from app.modules.roles.models import NomRole, Role
 from app.modules.users.dependencies import CurrentUser, get_user_repository, require_roles
-from app.modules.users.models import NomRole, Role, StatutUser, User
+from app.modules.users.models import StatutUser, User
 
 
 def build_user(user_id: int, role: NomRole, statut: StatutUser = StatutUser.ACTIF) -> User:

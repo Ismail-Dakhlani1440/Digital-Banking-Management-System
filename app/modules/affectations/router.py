@@ -9,8 +9,9 @@ from app.core.schemas import error_responses
 from app.modules.affectations.dependencies import get_affectation_service
 from app.modules.affectations.schemas import AffectationResponse, AffectationUpdate
 from app.modules.affectations.service import AffectationService
+from app.modules.roles.models import NomRole
 from app.modules.users.dependencies import require_roles
-from app.modules.users.models import NomRole, User
+from app.modules.users.models import User
 from app.modules.users.schemas import UserResponse, UserUpdate
 
 router = APIRouter(prefix="/affectations", tags=["Affectations"])

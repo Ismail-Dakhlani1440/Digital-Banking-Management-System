@@ -8,7 +8,8 @@ from sqlalchemy.pool import StaticPool
 
 from app.core.database import Base, get_db
 from app.main import app
-from app.modules.users.models import NomRole, Role, StatutUser, User
+from app.modules.roles.models import NomRole, Role
+from app.modules.users.models import StatutUser, User
 
 USERS = [
     ("Admin", "FinBank", NomRole.ADMIN, StatutUser.ACTIF),

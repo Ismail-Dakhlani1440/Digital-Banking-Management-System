@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.core.database import Base
 from app.modules.affectations import models as affectations_models
 from app.modules.comptes import models as comptes_models
+from app.modules.roles import models as roles_models
 from app.modules.users import models as users_models
 
 config = context.config

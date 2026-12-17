@@ -1,5 +1,6 @@
-from app.modules.users.models import Role, StatutUser, User
-from app.modules.users.schemas import RoleResponse, UserCreate, UserResponse
+from app.modules.roles.models import Role
+from app.modules.users.models import StatutUser, User
+from app.modules.users.schemas import UserCreate, UserResponse
 
 
 def to_user(data: UserCreate, role: Role) -> User:
@@ -21,7 +22,3 @@ def to_user_response(user: User) -> UserResponse:
         statut=user.statut,
         role=user.role.nom,
     )
-
-
-def to_role_response(role: Role) -> RoleResponse:
-    return RoleResponse(id=role.id, nom=role.nom)

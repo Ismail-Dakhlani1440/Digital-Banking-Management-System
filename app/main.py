@@ -5,7 +5,7 @@ from app.core.logging_config import setup_logging
 from app.modules.affectations.router import clients_router
 from app.modules.affectations.router import router as affectations_router
 from app.modules.comptes.router import router as comptes_router
-from app.modules.users.router import roles_router
+from app.modules.roles.router import router as roles_router
 from app.modules.users.router import router as users_router
 
 setup_logging()
