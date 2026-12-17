@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.core.exception_handlers import register_exception_handlers
 from app.core.logging_config import setup_logging
+from app.modules.users.router import roles_router
 from app.modules.users.router import router as users_router
 
 setup_logging()
@@ -13,6 +14,7 @@ app = FastAPI(
 )
 
 register_exception_handlers(app)
+app.include_router(roles_router)
 app.include_router(users_router)
 
 

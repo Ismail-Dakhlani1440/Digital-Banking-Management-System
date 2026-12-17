@@ -6,13 +6,12 @@ from fastapi.security import APIKeyHeader
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.params import MAX_ID
 from app.modules.users.exceptions import RoleNotAllowedException, UnknownCurrentUserException
 from app.modules.users.models import NomRole, User
 from app.modules.users.repository import UserRepository
 from app.modules.users.service import UserService
 from app.modules.users.service_impl import UserServiceImpl
-
-MAX_USER_ID = 2_147_483_647
 
 user_id_header = APIKeyHeader(
     name="X-User-Id",
@@ -41,7 +40,7 @@ def get_current_user(
         user_id = int(header or "")
     except ValueError:
         raise UnknownCurrentUserException() from None
-    if not 1 <= user_id <= MAX_USER_ID:
+    if not 1 <= user_id <= MAX_ID:
         raise UnknownCurrentUserException()
     return service.get_current_user(user_id)
 

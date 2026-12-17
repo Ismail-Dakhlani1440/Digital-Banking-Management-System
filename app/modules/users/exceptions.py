@@ -1,7 +1,9 @@
 from app.core.exceptions import (
     AccessDeniedException,
+    BusinessRuleException,
     ConflictException,
     NotAuthenticatedException,
+    NotFoundException,
 )
 
 
@@ -29,3 +31,17 @@ class EmailAlreadyUsedException(ConflictException):
 
     def __init__(self) -> None:
         super().__init__("Cet email est déjà utilisé.")
+
+
+class UserNotFoundException(NotFoundException):
+    code = "USER_NOT_FOUND"
+
+    def __init__(self) -> None:
+        super().__init__("Cet utilisateur n'existe pas.")
+
+
+class SelfBlockException(BusinessRuleException):
+    code = "SELF_BLOCK_FORBIDDEN"
+
+    def __init__(self) -> None:
+        super().__init__("Vous ne pouvez pas bloquer votre propre compte utilisateur.")

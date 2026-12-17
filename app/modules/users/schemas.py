@@ -15,6 +15,16 @@ class UserCreate(BaseModel):
     role: Literal[NomRole.CLIENT, NomRole.GESTIONNAIRE]
 
 
+class UserUpdate(BaseModel):
+    nom: Nom | None = None
+    prenom: Nom | None = None
+    email: Email | None = None
+
+
+class UserStatutUpdate(BaseModel):
+    statut: StatutUser
+
+
 class UserResponse(BaseModel):
     id: int
     nom: str
@@ -22,3 +32,8 @@ class UserResponse(BaseModel):
     email: str
     statut: StatutUser
     role: NomRole
+
+
+class RoleResponse(BaseModel):
+    id: int
+    nom: NomRole

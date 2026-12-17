@@ -16,9 +16,9 @@ BODY = {"nom": "Alami", "prenom": "Sara", "email": "sara@finbank.ma", "role": "C
 class FakeUserRepository:
     def __init__(self) -> None:
         self.users: dict[int, User] = {}
-        self.add_error: Exception | None = None
+        self.save_error: Exception | None = None
         for role in (NomRole.ADMIN, NomRole.GESTIONNAIRE, NomRole.CLIENT):
-            self.add(
+            self.save(
                 User(
                     nom="Test",
                     prenom="Test",
@@ -37,10 +37,10 @@ class FakeUserRepository:
     def get_role(self, nom: NomRole) -> Role:
         return Role(nom=nom)
 
-    def add(self, user: User) -> None:
-        if self.add_error:
-            raise self.add_error
-        user.id = len(self.users) + 1
+    def save(self, user: User) -> None:
+        if self.save_error:
+            raise self.save_error
+        user.id = user.id or len(self.users) + 1
         self.users[user.id] = user
 
 
@@ -92,7 +92,7 @@ def test_email_must_be_unique(client: TestClient, session: Mock) -> None:
 def test_email_taken_at_the_same_moment_is_a_conflict(
     client: TestClient, repository: FakeUserRepository, session: Mock
 ) -> None:
-    repository.add_error = IntegrityError("", {}, Exception("uq_users_email"))
+    repository.save_error = IntegrityError("", {}, Exception("uq_users_email"))
     response = client.post("/users", json=BODY, headers=ADMIN)
 
     assert response.status_code == 409
@@ -133,3 +133,58 @@ def test_me_returns_the_current_user(client: TestClient, user_id: str, role: str
 
 def test_me_needs_a_user(client: TestClient) -> None:
     assert client.get("/users/me").status_code == 401
+
+
+def test_admin_blocks_then_unblocks_a_user(client: TestClient) -> None:
+    client_header = {"X-User-Id": "3"}
+
+    response = client.patch("/users/3/statut", json={"statut": "BLOQUE"}, headers=ADMIN)
+    assert response.status_code == 200
+    assert response.json()["statut"] == "BLOQUE"
+
+    blocked = client.get("/users/me", headers=client_header)
+    assert blocked.status_code == 403
+    assert blocked.json()["code"] == "USER_BLOCKED"
+
+    response = client.patch("/users/3/statut", json={"statut": "ACTIF"}, headers=ADMIN)
+    assert response.json()["statut"] == "ACTIF"
+    assert client.get("/users/me", headers=client_header).status_code == 200
+
+
+def test_admin_cannot_block_themselves(client: TestClient, session: Mock) -> None:
+    response = client.patch("/users/1/statut", json={"statut": "BLOQUE"}, headers=ADMIN)
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "SELF_BLOCK_FORBIDDEN"
+    assert client.get("/users/me", headers=ADMIN).status_code == 200
+    session.commit.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("path", "statut", "status", "code"),
+    [
+        ("/users/99/statut", "BLOQUE", 404, "USER_NOT_FOUND"),
+        ("/users/0/statut", "BLOQUE", 422, "VALIDATION_ERROR"),
+        ("/users/99999999999/statut", "BLOQUE", 422, "VALIDATION_ERROR"),
+        ("/users/3/statut", "SUPPRIME", 422, "VALIDATION_ERROR"),
+    ],
+)
+def test_invalid_statut_change_is_refused(
+    client: TestClient, path: str, statut: str, status: int, code: str
+) -> None:
+    response = client.patch(path, json={"statut": statut}, headers=ADMIN)
+
+    assert response.status_code == status
+    assert response.json()["code"] == code
+
+
+@pytest.mark.parametrize(
+    ("headers", "status"),
+    [({}, 401), ({"X-User-Id": "2"}, 403), ({"X-User-Id": "3"}, 403)],
+)
+def test_only_an_admin_can_change_a_statut(
+    client: TestClient, headers: dict[str, str], status: int
+) -> None:
+    response = client.patch("/users/3/statut", json={"statut": "BLOQUE"}, headers=headers)
+
+    assert response.status_code == status
