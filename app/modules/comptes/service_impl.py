@@ -1,13 +1,20 @@
 import logging
 import secrets
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
+from decimal import Decimal
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.pagination import Page, PageParams
 from app.modules.affectations.service import AffectationService
-from app.modules.comptes.exceptions import CompteAlreadyExistsException, CompteNotFoundException
+from app.modules.comptes.exceptions import (
+    CompteAlreadyExistsException,
+    CompteBlockedException,
+    CompteNotFoundException,
+    InsufficientBalanceException,
+    MaximumBalanceException,
+)
 from app.modules.comptes.mapper import to_compte, to_compte_response
 from app.modules.comptes.models import Compte, StatutCompte, TypeCompte
 from app.modules.comptes.repository import CompteRepository
@@ -19,6 +26,7 @@ from app.modules.users.models import User
 logger = logging.getLogger(__name__)
 
 LONGUEUR_NUMERO = 16
+SOLDE_MAXIMUM = Decimal("9999999999.99")
 
 
 class CompteServiceImpl(CompteService):
@@ -76,6 +84,30 @@ class CompteServiceImpl(CompteService):
             params, self._get_owner_ids(user), search, type_compte, statut, client_id
         )
         return Page.create([to_compte_response(compte) for compte in comptes], total, params)
+
+    def get_accessible_ids(self, user: User) -> Sequence[int] | None:
+        owner_ids = self._get_owner_ids(user)
+        return None if owner_ids is None else self.repository.get_ids(owner_ids)
+
+    def lock_compte(self, client: User, compte_id: int) -> Compte:
+        compte = self.repository.get_for_update(compte_id, client.id)
+        if compte is None:
+            raise CompteNotFoundException()
+        if compte.statut == StatutCompte.BLOQUE:
+            raise CompteBlockedException(compte.numero_compte)
+        return compte
+
+    def credit(self, compte: Compte, montant: Decimal) -> None:
+        if compte.solde + montant > SOLDE_MAXIMUM:
+            raise MaximumBalanceException(SOLDE_MAXIMUM)
+        compte.solde += montant
+        self.repository.save(compte)
+
+    def debit(self, compte: Compte, montant: Decimal) -> None:
+        if montant > compte.solde:
+            raise InsufficientBalanceException(compte.solde)
+        compte.solde -= montant
+        self.repository.save(compte)
 
     def _get_owner_ids(self, user: User) -> Collection[int] | None:
         match user.role.nom:

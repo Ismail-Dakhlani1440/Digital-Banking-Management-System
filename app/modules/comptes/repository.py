@@ -25,6 +25,17 @@ class CompteRepository:
     def get_by_id(self, compte_id: int) -> Compte | None:
         return self.session.get(Compte, compte_id)
 
+    def get_for_update(self, compte_id: int, client_id: int) -> Compte | None:
+        statement = (
+            select(Compte)
+            .where(Compte.id == compte_id, Compte.id_user == client_id)
+            .with_for_update()
+        )
+        return self.session.scalar(statement)
+
+    def get_ids(self, owner_ids: Collection[int]) -> Sequence[int]:
+        return self.session.scalars(select(Compte.id).where(Compte.id_user.in_(owner_ids))).all()
+
     def get_page(
         self,
         params: PageParams,
